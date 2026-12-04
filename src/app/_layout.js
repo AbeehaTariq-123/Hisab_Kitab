@@ -1,10 +1,10 @@
-
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { CustomerProvider } from "../context/CustomerContext";
 
 export default function RootLayout() {
   return (
-    <>
+    <CustomerProvider>
       <StatusBar style="dark" />
 
       <Stack
@@ -15,6 +15,6 @@ export default function RootLayout() {
           },
         }}
       />
-    </>
+    </CustomerProvider>
   );
 }

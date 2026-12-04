@@ -9,17 +9,15 @@ import {
   TouchableOpacity,
   FlatList,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 import { styles } from "../theme";
-
-const customers = [
-  { id: "1", name: "Ali Ahmed", phone: "03001234567", balance: 2500 },
-  { id: "2", name: "Usman Khan", phone: "03121234567", balance: 1200 },
-  { id: "3", name: "Hamza Raza", phone: "03331234567", balance: 0 },
-  { id: "4", name: "Ahmed Hassan", phone: "03451234567", balance: 4500 },
-];
+import { useCustomers } from "../context/CustomerContext";
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { customers } = useCustomers();
+
   const [search, setSearch] = useState("");
 
   const totalOutstanding = customers.reduce(
@@ -35,7 +33,6 @@ export default function HomeScreen() {
 
   const formatAmount = (amount) =>
     `Rs. ${amount.toLocaleString("en-PK")}`;
-
 
   const renderCustomer = ({ item }) => (
     <View style={[styles.card, homeStyles.customerCard]}>
@@ -74,7 +71,6 @@ export default function HomeScreen() {
 
   const ListHeader = () => (
     <View>
-     
       <View style={homeStyles.header}>
         <View style={homeStyles.logo}>
           <Text style={homeStyles.logoText}>H</Text>
@@ -147,7 +143,7 @@ export default function HomeScreen() {
       <TouchableOpacity
         style={styles.button}
         activeOpacity={0.8}
-        onPress={() => {}}
+        onPress={() => router.push("/add-customer")}
       >
         <Text style={styles.buttonText}>
           + Add New Customer
@@ -305,7 +301,6 @@ const homeStyles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 14,
     color: styles.text,
-    outlineStyle: "none",
   },
 
   clearText: {
