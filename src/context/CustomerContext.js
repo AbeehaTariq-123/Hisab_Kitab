@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useState } from "react";
 
 const CustomerContext = createContext();
@@ -10,6 +9,22 @@ const initialCustomers = [
     phone: "03001234567",
     balance: 2500,
     description: "",
+    transactions: [
+      {
+        id: "t1",
+        type: "given",
+        amount: 3000,
+        description: "Initial amount",
+        date: "2026-12-01",
+      },
+      {
+        id: "t2",
+        type: "received",
+        amount: 500,
+        description: "Payment received",
+        date: "2026-12-03",
+      },
+    ],
   },
   {
     id: "2",
@@ -17,6 +32,15 @@ const initialCustomers = [
     phone: "03121234567",
     balance: 1200,
     description: "",
+    transactions: [
+      {
+        id: "t3",
+        type: "given",
+        amount: 1200,
+        description: "Initial amount",
+        date: "2026-12-02",
+      },
+    ],
   },
   {
     id: "3",
@@ -24,6 +48,7 @@ const initialCustomers = [
     phone: "03331234567",
     balance: 0,
     description: "",
+    transactions: [],
   },
   {
     id: "4",
@@ -31,6 +56,22 @@ const initialCustomers = [
     phone: "03451234567",
     balance: 4500,
     description: "",
+    transactions: [
+      {
+        id: "t4",
+        type: "given",
+        amount: 5000,
+        description: "Initial amount",
+        date: "2026-12-01",
+      },
+      {
+        id: "t5",
+        type: "received",
+        amount: 500,
+        description: "Payment received",
+        date: "2026-12-04",
+      },
+    ],
   },
 ];
 
@@ -41,6 +82,17 @@ export function CustomerProvider({ children }) {
     const newCustomer = {
       id: Date.now().toString(),
       ...customer,
+      transactions: customer.balance > 0
+        ? [
+            {
+              id: `t${Date.now()}`,
+              type: "given",
+              amount: customer.balance,
+              description: "Opening balance",
+              date: new Date().toISOString().slice(0, 10),
+            },
+          ]
+        : [],
     };
 
     setCustomers((previousCustomers) => [
@@ -49,8 +101,39 @@ export function CustomerProvider({ children }) {
     ]);
   };
 
+  const addTransaction = (customerId, transaction) => {
+    setCustomers((previousCustomers) =>
+      previousCustomers.map((customer) => {
+        if (customer.id !== customerId) {
+          return customer;
+        }
+
+        const amount = Number(transaction.amount);
+
+        const balanceChange =
+          transaction.type === "given" ? amount : -amount;
+
+        return {
+          ...customer,
+          balance: customer.balance + balanceChange,
+          transactions: [
+            {
+              id: `t${Date.now()}`,
+              ...transaction,
+              amount,
+              date: new Date().toISOString().slice(0, 10),
+            },
+            ...(customer.transactions || []),
+          ],
+        };
+      })
+    );
+  };
+
   return (
-    <CustomerContext.Provider value={{ customers, addCustomer }}>
+    <CustomerContext.Provider
+      value={{ customers, addCustomer, addTransaction }}
+    >
       {children}
     </CustomerContext.Provider>
   );

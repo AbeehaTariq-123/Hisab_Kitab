@@ -14,7 +14,12 @@ export default function RootLayout() {
             backgroundColor: "#F0FDF4",
           },
         }}
-      />
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="add-customer" />
+        <Stack.Screen name="customers" />
+        <Stack.Screen name="customer/[id]" />
+      </Stack>
     </CustomerProvider>
   );
 }

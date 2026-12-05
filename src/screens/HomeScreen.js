@@ -150,6 +150,10 @@ export default function HomeScreen() {
         </Text>
       </TouchableOpacity>
 
+      <TouchableOpacity style={styles.button} onPress={() => router.push("/customers")} >
+      <Text style={styles.buttonText}>View All Customers</Text>
+       </TouchableOpacity>
+
       <Text style={homeStyles.footer}>
         HisabKitab • Simple business management
       </Text>
