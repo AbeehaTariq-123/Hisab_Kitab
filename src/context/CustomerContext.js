@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useState } from "react";
 
 const CustomerContext = createContext();
@@ -82,17 +83,18 @@ export function CustomerProvider({ children }) {
     const newCustomer = {
       id: Date.now().toString(),
       ...customer,
-      transactions: customer.balance > 0
-        ? [
-            {
-              id: `t${Date.now()}`,
-              type: "given",
-              amount: customer.balance,
-              description: "Opening balance",
-              date: new Date().toISOString().slice(0, 10),
-            },
-          ]
-        : [],
+      transactions:
+        Number(customer.balance) > 0
+          ? [
+              {
+                id: `t${Date.now()}`,
+                type: "given",
+                amount: Number(customer.balance),
+                description: "Opening balance",
+                date: new Date().toISOString().slice(0, 10),
+              },
+            ]
+          : [],
     };
 
     setCustomers((previousCustomers) => [
@@ -109,7 +111,6 @@ export function CustomerProvider({ children }) {
         }
 
         const amount = Number(transaction.amount);
-
         const balanceChange =
           transaction.type === "given" ? amount : -amount;
 
@@ -130,9 +131,50 @@ export function CustomerProvider({ children }) {
     );
   };
 
+  const updateCustomer = (customerId, updatedData) => {
+    setCustomers((previousCustomers) =>
+      previousCustomers.map((customer) => {
+        if (customer.id !== customerId) {
+          return customer;
+        }
+
+        const newBalance = Number(updatedData.balance);
+        const difference = newBalance - customer.balance;
+
+        let updatedTransactions = customer.transactions || [];
+
+        // Record a transaction if the balance has changed.
+        if (difference !== 0) {
+          updatedTransactions = [
+            {
+              id: `t${Date.now()}`,
+              type: difference > 0 ? "given" : "received",
+              amount: Math.abs(difference),
+              description: "Balance adjustment",
+              date: new Date().toISOString().slice(0, 10),
+            },
+            ...updatedTransactions,
+          ];
+        }
+
+        return {
+          ...customer,
+          ...updatedData,
+          balance: newBalance,
+          transactions: updatedTransactions,
+        };
+      })
+    );
+  };
+
   return (
     <CustomerContext.Provider
-      value={{ customers, addCustomer, addTransaction }}
+      value={{
+        customers,
+        addCustomer,
+        addTransaction,
+        updateCustomer,
+      }}
     >
       {children}
     </CustomerContext.Provider>

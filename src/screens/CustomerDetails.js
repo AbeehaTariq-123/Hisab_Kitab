@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   View,
@@ -27,6 +28,7 @@ export default function CustomerDetails({ customerId }) {
     return (
       <View style={[styles.screen, detailStyles.center]}>
         <Text style={detailStyles.title}>Customer not found</Text>
+
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={detailStyles.backLink}>Go Back</Text>
         </TouchableOpacity>
@@ -50,15 +52,15 @@ export default function CustomerDetails({ customerId }) {
             {item.description || "No description"}
           </Text>
 
-          <Text style={detailStyles.date}>
-            {item.date}
-          </Text>
+          <Text style={detailStyles.date}>{item.date}</Text>
         </View>
 
         <Text
           style={[
             detailStyles.transactionAmount,
-            { color: isGiven ? styles.danger : styles.success },
+            {
+              color: isGiven ? styles.danger : styles.success,
+            },
           ]}
         >
           {isGiven ? "+" : "-"} {formatAmount(item.amount)}
@@ -126,6 +128,24 @@ export default function CustomerDetails({ customerId }) {
                 Amount the customer owes you
               </Text>
             </View>
+
+            <TouchableOpacity
+              style={styles.button}
+              activeOpacity={0.8}
+              onPress={() =>
+                router.push({
+                  pathname: "/customer/[id]",
+                  params: {
+                    id: customer.id,
+                    mode: "edit",
+                  },
+                })
+              }
+            >
+              <Text style={styles.buttonText}>
+                Edit Customer
+              </Text>
+            </TouchableOpacity>
 
             <View style={detailStyles.historyHeader}>
               <Text style={detailStyles.historyTitle}>
@@ -218,7 +238,7 @@ const detailStyles = StyleSheet.create({
     backgroundColor: styles.primary,
     borderRadius: 16,
     padding: 20,
-    marginBottom: 25,
+    marginBottom: 15,
   },
   balanceLabel: {
     color: styles.white,
@@ -239,6 +259,7 @@ const detailStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginTop: 25,
     marginBottom: 12,
   },
   historyTitle: {
