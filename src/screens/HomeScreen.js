@@ -1,5 +1,5 @@
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useState } from "react";
 
 import {
   View,
@@ -8,28 +8,18 @@ import {
   StyleSheet,
   Modal,
   Pressable,
-  BackHandler,
-  ToastAndroid,
   Alert,
-  Platform,
 } from "react-native";
-
-import { useRouter, useFocusEffect } from "expo-router";
-
+import { useRouter } from "expo-router";
 import { useCustomers } from "../context/CustomerContext";
 import { useAuth } from "../context/AuthContext";
 
 export default function HomeScreen() {
   const router = useRouter();
-
   const { customers } = useCustomers();
   const { loggedInUser, logout } = useAuth();
-
   const [menuVisible, setMenuVisible] = useState(false);
 
-  const lastBackPress = useRef(0);
-
-  // Calculate total outstanding debt
   const totalOutstanding = customers.reduce(
     (total, customer) => {
       const balance = Number(customer.balance) || 0;
@@ -38,44 +28,10 @@ export default function HomeScreen() {
     0
   );
 
-  // Count customers who still owe money
   const activeCustomers = customers.filter(
     (customer) => Number(customer.balance) > 0
   ).length;
 
-  // Handle Android Back button on Home screen
-  useFocusEffect(
-    useCallback(() => {
-      const handleBackPress = () => {
-        const currentTime = Date.now();
-
-        if (currentTime - lastBackPress.current < 2000) {
-          BackHandler.exitApp();
-          return true;
-        }
-
-        lastBackPress.current = currentTime;
-
-        if (Platform.OS === "android") {
-          ToastAndroid.show(
-            "Press back again to exit HisabKitab",
-            ToastAndroid.SHORT
-          );
-        }
-
-        return true;
-      };
-
-      const subscription = BackHandler.addEventListener(
-        "hardwareBackPress",
-        handleBackPress
-      );
-
-      return () => subscription.remove();
-    }, [])
-  );
-
-  // Logout confirmation
   const handleLogout = () => {
     setMenuVisible(false);
 
@@ -99,7 +55,6 @@ export default function HomeScreen() {
     );
   };
 
-  // Sidebar navigation
   const navigateTo = (path) => {
     setMenuVisible(false);
     router.push(path);
