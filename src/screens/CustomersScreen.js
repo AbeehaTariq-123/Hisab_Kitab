@@ -1,205 +1,148 @@
+
 import React, { useState } from "react";
 import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   FlatList,
+  TouchableOpacity,
   StyleSheet,
-  StatusBar,
 } from "react-native";
 import { useRouter } from "expo-router";
-
-import { styles } from "../theme";
 import { useCustomers } from "../context/CustomerContext";
+import { styles as theme } from "../theme";
 
 export default function CustomersScreen() {
   const router = useRouter();
   const { customers } = useCustomers();
   const [search, setSearch] = useState("");
 
-  const filteredCustomers = customers.filter(
-    (customer) =>
-      customer.name.toLowerCase().includes(search.toLowerCase()) ||
-      customer.phone.includes(search)
+  // Only show customers who currently owe money.
+  const activeCustomers = customers.filter(
+    (customer) => Number(customer.balance) > 0
   );
 
-  const formatAmount = (amount) =>
-    `Rs. ${amount.toLocaleString("en-PK")}`;
+  const filteredCustomers = activeCustomers.filter((customer) => {
+    const query = search.toLowerCase();
+
+    return (
+      customer.name.toLowerCase().includes(query) ||
+      customer.phone.includes(search)
+    );
+  });
 
   const renderCustomer = ({ item }) => (
     <TouchableOpacity
-      style={[styles.card, customerStyles.customerCard]}
-      activeOpacity={0.7}
+      style={localStyles.card}
+      activeOpacity={0.8}
       onPress={() => router.push(`/customer/${item.id}`)}
     >
-      <View style={customerStyles.avatar}>
-        <Text style={customerStyles.avatarText}>
-          {item.name.charAt(0).toUpperCase()}
-        </Text>
+      <View style={localStyles.customerInfo}>
+        <Text style={localStyles.name}>{item.name}</Text>
+        <Text style={localStyles.phone}>{item.phone}</Text>
       </View>
 
-      <View style={customerStyles.customerInfo}>
-        <Text style={customerStyles.customerName}>
-          {item.name}
-        </Text>
-        <Text style={customerStyles.phone}>
-          {item.phone}
+      <View style={localStyles.balanceContainer}>
+        <Text style={localStyles.balanceLabel}>Owes you</Text>
+        <Text style={localStyles.balance}>
+          Rs. {Number(item.balance).toLocaleString()}
         </Text>
       </View>
-
-      <View style={customerStyles.balanceContainer}>
-        <Text style={customerStyles.balanceLabel}>Balance</Text>
-        <Text
-          style={[
-            customerStyles.balance,
-            item.balance === 0 && customerStyles.zeroBalance,
-          ]}
-        >
-          {formatAmount(item.balance)}
-        </Text>
-      </View>
-
-      <Text style={customerStyles.arrow}>›</Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.screen}>
-      <StatusBar
-        backgroundColor={styles.background}
-        barStyle="dark-content"
-      />
-
-      <View style={customerStyles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={customerStyles.backButton}>‹</Text>
-        </TouchableOpacity>
-
-        <View>
-          <Text style={customerStyles.title}>All Customers</Text>
-          <Text style={customerStyles.subtitle}>
-            Manage your customer records
-          </Text>
-        </View>
-      </View>
+    <View style={localStyles.container}>
+      <Text style={localStyles.title}>Customers</Text>
+      <Text style={localStyles.subtitle}>
+        Customers who currently owe you money
+      </Text>
 
       <TextInput
-        style={[styles.input, customerStyles.searchInput]}
-        placeholder="Search by name or phone..."
-        placeholderTextColor={styles.muted}
+        style={theme.input}
+        placeholder="Search by name or phone"
         value={search}
         onChangeText={setSearch}
       />
 
-      <Text style={customerStyles.count}>
-        {filteredCustomers.length} Customers
-      </Text>
-
       <FlatList
         data={filteredCustomers}
+        keyExtractor={(item) => String(item.id)}
         renderItem={renderCustomer}
-        keyExtractor={(item) => item.id}
+        contentContainerStyle={localStyles.list}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.card}>
-            <Text style={customerStyles.emptyText}>
-              No customers found.
-            </Text>
-          </View>
+          <Text style={localStyles.emptyText}>
+            No outstanding customers found.
+          </Text>
         }
       />
     </View>
   );
 }
 
-const customerStyles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 15,
-    marginBottom: 25,
-  },
-  backButton: {
-    fontSize: 35,
-    color: styles.primary,
+const localStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.background,
+    padding: 20,
   },
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: styles.text,
+    color: theme.text,
   },
   subtitle: {
-    fontSize: 13,
-    color: styles.muted,
-    marginTop: 3,
-  },
-  searchInput: {
-    marginBottom: 18,
-  },
-  count: {
     fontSize: 14,
-    fontWeight: "bold",
-    color: styles.text,
-    marginBottom: 12,
+    color: theme.muted,
+    marginTop: 5,
+    marginBottom: 20,
   },
-  customerCard: {
+  list: {
+    paddingTop: 18,
+    paddingBottom: 20,
+    flexGrow: 1,
+  },
+  card: {
+    backgroundColor: theme.white,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
     flexDirection: "row",
     alignItems: "center",
-    padding: 14,
-    marginBottom: 10,
-  },
-  avatar: {
-    width: 45,
-    height: 45,
-    borderRadius: 14,
-    backgroundColor: styles.softGreen,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  avatarText: {
-    color: styles.primaryDark,
-    fontSize: 19,
-    fontWeight: "bold",
+    justifyContent: "space-between",
   },
   customerInfo: {
     flex: 1,
+    paddingRight: 8,
   },
-  customerName: {
-    color: styles.text,
-    fontSize: 14,
+  name: {
+    fontSize: 16,
     fontWeight: "bold",
+    color: theme.text,
   },
   phone: {
-    color: styles.muted,
-    fontSize: 12,
+    fontSize: 13,
+    color: theme.muted,
     marginTop: 5,
   },
   balanceContainer: {
     alignItems: "flex-end",
   },
   balanceLabel: {
-    color: styles.muted,
-    fontSize: 11,
-    marginBottom: 4,
+    fontSize: 12,
+    color: theme.muted,
   },
   balance: {
-    color: styles.danger,
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: "bold",
-  },
-  zeroBalance: {
-    color: styles.success,
-  },
-  arrow: {
-    fontSize: 24,
-    color: styles.muted,
-    marginLeft: 8,
+    color: theme.danger,
+    marginTop: 4,
   },
   emptyText: {
-    color: styles.muted,
     textAlign: "center",
-    padding: 15,
+    color: theme.muted,
+    marginTop: 40,
+    fontSize: 15,
   },
 });

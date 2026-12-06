@@ -147,6 +147,19 @@ export default function CustomerDetails({ customerId }) {
               </Text>
             </TouchableOpacity>
 
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() =>
+                router.push({
+                  pathname: "/add-transaction",
+                  params: { customerId: customer.id },
+                })
+              }
+            >
+              <Text style={styles.buttonText}>Add Transaction</Text>
+            </TouchableOpacity>
+
+
             <View style={detailStyles.historyHeader}>
               <Text style={detailStyles.historyTitle}>
                 Transaction History

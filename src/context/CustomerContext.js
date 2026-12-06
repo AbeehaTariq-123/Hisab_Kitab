@@ -83,6 +83,7 @@ export function CustomerProvider({ children }) {
     const newCustomer = {
       id: Date.now().toString(),
       ...customer,
+      balance: Number(customer.balance),
       transactions:
         Number(customer.balance) > 0
           ? [
@@ -103,66 +104,80 @@ export function CustomerProvider({ children }) {
     ]);
   };
 
-  const addTransaction = (customerId, transaction) => {
-    setCustomers((previousCustomers) =>
-      previousCustomers.map((customer) => {
-        if (customer.id !== customerId) {
-          return customer;
-        }
+  
+const addTransaction = (customerId, transaction) => {
+  const amount = Number(transaction.amount);
 
-        const amount = Number(transaction.amount);
-        const balanceChange =
-          transaction.type === "given" ? amount : -amount;
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return false;
+  }
 
-        return {
-          ...customer,
-          balance: customer.balance + balanceChange,
-          transactions: [
-            {
-              id: `t${Date.now()}`,
-              ...transaction,
-              amount,
-              date: new Date().toISOString().slice(0, 10),
-            },
-            ...(customer.transactions || []),
-          ],
-        };
-      })
-    );
-  };
+  const customer = customers.find(
+    (item) => String(item.id) === String(customerId)
+  );
+
+  if (!customer) {
+    return false;
+  }
+
+  if (
+    transaction.type === "received" &&
+    amount > Number(customer.balance)
+  ) {
+    return false;
+  }
+
+  if (
+    transaction.type !== "given" &&
+    transaction.type !== "received"
+  ) {
+    return false;
+  }
+
+  setCustomers((previousCustomers) =>
+    previousCustomers.map((item) => {
+      if (String(item.id) !== String(customerId)) {
+        return item;
+      }
+
+      const balanceChange =
+        transaction.type === "given" ? amount : -amount;
+
+      return {
+        ...item,
+        balance: Number(item.balance) + balanceChange,
+        transactions: [
+          {
+            id: `t${Date.now()}`,
+            ...transaction,
+            amount,
+            date: new Date().toISOString().slice(0, 10),
+          },
+          ...(item.transactions || []),
+        ],
+      };
+    })
+  );
+
+  return true;
+};
+
 
   const updateCustomer = (customerId, updatedData) => {
     setCustomers((previousCustomers) =>
       previousCustomers.map((customer) => {
-        if (customer.id !== customerId) {
+        if (String(customer.id) !== String(customerId)) {
           return customer;
         }
 
-        const newBalance = Number(updatedData.balance);
-        const difference = newBalance - customer.balance;
-
-        let updatedTransactions = customer.transactions || [];
-
-        // Record a transaction if the balance has changed.
-        if (difference !== 0) {
-          updatedTransactions = [
-            {
-              id: `t${Date.now()}`,
-              type: difference > 0 ? "given" : "received",
-              amount: Math.abs(difference),
-              description: "Balance adjustment",
-              date: new Date().toISOString().slice(0, 10),
-            },
-            ...updatedTransactions,
-          ];
-        }
-
-        return {
+        const updatedCustomer = {
           ...customer,
           ...updatedData,
-          balance: newBalance,
-          transactions: updatedTransactions,
+          balance: customer.balance,
+          transactions: customer.transactions || [],
         };
+
+        return updatedCustomer;
       })
     );
   };
